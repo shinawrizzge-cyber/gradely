@@ -1,0 +1,654 @@
+
+import { useEffect, useState } from "react";
+import "./App.css";
+
+const translations = {
+  kk: {
+    subtitle: "Оқу үлгерімін басқару жүйесі",
+    dashboard: "Басты бет",
+    grades: "Менің бағаларым",
+    addGrade: "Баға қосу",
+    average: "Орташа балл",
+    average5: "5 балдық жүйе",
+    gpa: "GPA көрсеткіші",
+    credits: "Жалпы кредит",
+    recent: "Бағалар тізімі",
+    subject: "Пән атауы",
+    score: "Алған балл",
+    maxScore: "Максимум балл",
+    credit: "Кредит саны",
+    add: "Қосу",
+    update: "Өзгерту",
+    cancel: "Бас тарту",
+    edit: "Өңдеу",
+    delete: "Өшіру",
+    actions: "Әрекеттер",
+    date: "Күні",
+    result: "Нәтиже",
+    empty: "Әзірге бағалар жоқ. Алғашқы бағаңды қос!",
+    welcome: "Қош келдің!",
+    description: "Оқу үлгеріміңді бір жерден бақыла.",
+    search: "Пәнді іздеу...",
+    all: "Барлық пәндер",
+    light: "Жарық режим",
+    dark: "Қараңғы режим",
+    saved: "Мәліметтер автоматты түрде сақталады",
+    percentage: "Пайыздық нәтиже",
+    grade: "Баға",
+    student: "Студент",
+    system: "Академиялық көрсеткіштер",
+    noResults: "Іздеу бойынша нәтиже табылмады",
+    overview: "ШОЛУ",
+    record: "ОҚУ ЖУРНАЛЫ",
+    newRecord: "ЖАҢА ЖАЗБА",
+    gpaNote: "Есептік GPA",
+    subjects: "Пән саны",
+    creditShort: "Кредит",
+    placeholder: "Мысалы: Математика",
+    invalid: "Мәліметтерді дұрыс енгізіңіз: пән атауы бос болмауы, алған балл максимумнан аспауы, кредит 0-ден үлкен болуы керек.",
+    confirmDelete: "Бұл бағаны өшіргің келе ме?",
+    user: "GRADELY пайдаланушысы",
+    chartTitle: "Үлгерім диаграммасы",
+    chartSubtitle: "Пәндер бойынша пайыздық көрсеткіш",
+    bestSubject: "Үздік пән",
+    lowestSubject: "Назар аудару керек"
+  },
+  ru: {
+    subtitle: "Система управления успеваемостью",
+    dashboard: "Главная",
+    grades: "Мои оценки",
+    addGrade: "Добавить оценку",
+    average: "Средний балл",
+    average5: "5-балльная система",
+    gpa: "Показатель GPA",
+    credits: "Всего кредитов",
+    recent: "Список оценок",
+    subject: "Название предмета",
+    score: "Набранный балл",
+    maxScore: "Максимальный балл",
+    credit: "Количество кредитов",
+    add: "Добавить",
+    update: "Изменить",
+    cancel: "Отмена",
+    edit: "Изменить",
+    delete: "Удалить",
+    actions: "Действия",
+    date: "Дата",
+    result: "Результат",
+    empty: "Оценок пока нет. Добавь первую!",
+    welcome: "Добро пожаловать!",
+    description: "Следи за своей успеваемостью в одном месте.",
+    search: "Поиск предмета...",
+    all: "Все предметы",
+    light: "Светлая тема",
+    dark: "Тёмная тема",
+    saved: "Данные сохраняются автоматически",
+    percentage: "Результат в процентах",
+    grade: "Оценка",
+    student: "Студент",
+    system: "Академические показатели",
+    noResults: "Поиск не дал результатов",
+    overview: "ОБЗОР",
+    record: "УЧЕБНЫЕ ЗАПИСИ",
+    newRecord: "НОВАЯ ЗАПИСЬ",
+    gpaNote: "Расчётный GPA",
+    subjects: "Предметов",
+    creditShort: "Кредиты",
+    placeholder: "Например: Математика",
+    invalid: "Проверьте данные: название не должно быть пустым, балл не выше максимального, кредиты больше 0.",
+    confirmDelete: "Удалить эту оценку?",
+    user: "Пользователь GRADELY",
+    chartTitle: "Диаграмма успеваемости",
+    chartSubtitle: "Процентный результат по предметам",
+    bestSubject: "Лучший предмет",
+    lowestSubject: "Требует внимания"
+  },
+  en: {
+    subtitle: "Smart Academic Performance System",
+    dashboard: "Dashboard",
+    grades: "My Grades",
+    addGrade: "Add Grade",
+    average: "Average Score",
+    average5: "5-point scale",
+    gpa: "GPA Score",
+    credits: "Total Credits",
+    recent: "Grade List",
+    subject: "Subject Name",
+    score: "Earned Score",
+    maxScore: "Maximum Score",
+    credit: "Number of Credits",
+    add: "Add",
+    update: "Update",
+    cancel: "Cancel",
+    edit: "Edit",
+    delete: "Delete",
+    actions: "Actions",
+    date: "Date",
+    result: "Result",
+    empty: "No grades yet. Add your first grade!",
+    welcome: "Welcome!",
+    description: "Track your academic performance in one place.",
+    search: "Search subject...",
+    all: "All subjects",
+    light: "Light mode",
+    dark: "Dark mode",
+    saved: "Your data is saved automatically",
+    percentage: "Percentage result",
+    grade: "Grade",
+    student: "Student",
+    system: "Academic Statistics",
+    noResults: "No matching results",
+    overview: "OVERVIEW",
+    record: "ACADEMIC RECORD",
+    newRecord: "NEW RECORD",
+    gpaNote: "GPA estimate",
+    subjects: "Subjects",
+    creditShort: "Credits",
+    placeholder: "e.g. Mathematics",
+    invalid: "Check the data: the subject name is required, the score cannot exceed the maximum, and credits must be above 0.",
+    confirmDelete: "Delete this grade?",
+    user: "GRADELY user",
+    chartTitle: "Performance Chart",
+    chartSubtitle: "Percentage breakdown by subject",
+    bestSubject: "Top subject",
+    lowestSubject: "Needs focus"
+  }
+};
+
+function getFivePoint(percent) {
+  if (percent >= 90) return 5;
+  if (percent >= 75) return 4;
+  if (percent >= 50) return 3;
+  return 2;
+}
+
+function getGPA(percent) {
+  if (percent >= 95) return 4.0;
+  if (percent >= 90) return 3.7;
+  if (percent >= 85) return 3.3;
+  if (percent >= 80) return 3.0;
+  if (percent >= 75) return 2.7;
+  if (percent >= 70) return 2.3;
+  if (percent >= 65) return 2.0;
+  if (percent >= 60) return 1.7;
+  if (percent >= 55) return 1.3;
+  if (percent >= 50) return 1.0;
+  return 0;
+}
+
+function App() {
+  const [grades, setGrades] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("gradely-grades")) || [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [language, setLanguage] = useState(
+    () => localStorage.getItem("gradely-language") || "kk"
+  );
+
+  const [dark, setDark] = useState(
+    () => localStorage.getItem("gradely-theme") !== "light"
+  );
+
+  const [editingId, setEditingId] = useState(null);
+  const [search, setSearch] = useState("");
+
+  const [form, setForm] = useState({
+    subject: "",
+    score: "",
+    maxScore: "100",
+    credit: "3"
+  });
+
+  const t = translations[language];
+
+  useEffect(() => {
+    localStorage.setItem("gradely-grades", JSON.stringify(grades));
+  }, [grades]);
+
+  useEffect(() => {
+    localStorage.setItem("gradely-language", language);
+  }, [language]);
+
+  useEffect(() => {
+    localStorage.setItem("gradely-theme", dark ? "dark" : "light");
+  }, [dark]);
+
+  const preparedGrades = grades.map((item) => ({
+    ...item,
+    percent: (Number(item.score) / Number(item.maxScore)) * 100
+  }));
+
+  const totalCredits = grades.reduce(
+    (sum, item) => sum + Number(item.credit),
+    0
+  );
+
+  const average = totalCredits
+    ? preparedGrades.reduce(
+        (sum, item) => sum + item.percent * Number(item.credit),
+        0
+      ) / totalCredits
+    : 0;
+
+  const average5 = grades.length ? getFivePoint(average) : 0;
+  const gpa = totalCredits
+    ? preparedGrades.reduce(
+        (sum, item) => sum + getGPA(item.percent) * Number(item.credit),
+        0
+      ) / totalCredits
+    : 0;
+
+  const filteredGrades = preparedGrades.filter((item) =>
+    item.subject.toLowerCase().includes(search.toLowerCase())
+  
+  );
+const sortedByPercent = [...preparedGrades].sort(
+    (a, b) => b.percent - a.percent
+  );
+  const bestGrade = sortedByPercent[0];
+  const lowestGrade = sortedByPercent[sortedByPercent.length - 1];
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    const score = Number(form.score);
+    const maxScore = Number(form.maxScore);
+    const credit = Number(form.credit);
+
+    if (
+      !form.subject.trim() ||
+      !Number.isFinite(score) ||
+      !Number.isFinite(maxScore) ||
+      !Number.isFinite(credit) ||
+      maxScore <= 0 ||
+      credit <= 0 ||
+      score < 0 ||
+      score > maxScore
+    ) {
+      alert(t.invalid);
+      return;
+    }
+
+    const gradeData = {
+      id: editingId || Date.now(),
+      subject: form.subject.trim(),
+      score,
+      maxScore,
+      credit,
+      date: editingId
+        ? grades.find((item) => item.id === editingId)?.date
+        : new Date().toLocaleDateString()
+    };
+
+    if (editingId) {
+      setGrades((previous) =>
+        previous.map((item) =>
+          item.id === editingId ? gradeData : item
+        )
+      );
+    } else {
+      setGrades((previous) => [...previous, gradeData]);
+    }
+
+    resetForm();
+  }
+
+  function resetForm() {
+    setForm({
+      subject: "",
+      score: "",
+      maxScore: "100",
+      credit: "3"
+    });
+    setEditingId(null);
+  }
+
+  function editGrade(item) {
+    setEditingId(item.id);
+    setForm({
+      subject: item.subject,
+      score: String(item.score),
+      maxScore: String(item.maxScore),
+      credit: String(item.credit)
+    });
+    document.getElementById("grade-form")?.scrollIntoView({
+      behavior: "smooth"
+    });
+  }
+
+  function deleteGrade(id) {
+    if (window.confirm(t.confirmDelete)) {
+      setGrades((previous) =>
+        previous.filter((item) => item.id !== id)
+      );
+      if (editingId === id) resetForm();
+    }
+  }
+
+  return (
+    <div className={`app ${dark ? "dark" : "light"}`}>
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-icon">G</div>
+          <div>
+            <h2>GRADELY</h2>
+            <span>SMART SYSTEM</span>
+          </div>
+        </div>
+
+        <div className="sidebar-label">{t.system}</div>
+
+        <div className="nav-item active">
+          <span>▦</span> {t.dashboard}
+        </div>
+        <div className="nav-item">
+          <span>▤</span> {t.grades}
+        </div>
+
+        <div className="sidebar-bottom">
+          <div className="profile">
+            <div className="avatar">S</div>
+            <div>
+              <strong>{t.student}</strong>
+              <small>{t.user}</small>
+            </div>
+          </div>
+          <small className="saved-text">● {t.saved}</small>
+        </div>
+      </aside>
+
+      <main className="main">
+        <header className="topbar">
+          <div className="mobile-brand">GRADELY</div>
+
+          <div className="top-actions">
+            <select
+              className="language-select"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              aria-label="Language"
+            >
+              <option value="kk">ҚАЗ</option>
+              <option value="ru">РУС</option>
+              <option value="en">ENG</option>
+            </select>
+
+            <button
+              className="theme-button"
+              onClick={() => setDark(!dark)}
+              title={dark ? t.light : t.dark}
+            >
+              {dark ? "☀" : "☾"}
+            </button>
+          </div>
+        </header>
+
+        <section className="welcome">
+          <div>
+            <div className="eyebrow">GRADELY / {t.overview}</div>
+            <h1>{t.welcome}</h1>
+            <p>{t.description}</p>
+          </div>
+          <div className="welcome-mark">G.</div>
+        </section>
+
+        <section className="stats-grid">
+          <div className="stat-card">
+            <div className="stat-top">
+              <span>{t.average}</span>
+              <span className="stat-icon purple">↗</span>
+            </div>
+            <div className="stat-value">
+              {average.toFixed(1)}<small>%</small>
+            </div>
+            <div className="stat-note">{t.percentage}</div>
+            <div className="progress">
+              <div style={{ width: `${Math.min(average, 100)}%` }} />
+            </div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-top">
+              <span>{t.average5}</span>
+              <span className="stat-icon blue">★</span>
+            </div>
+            <div className="stat-value">{average5}<small>/ 5</small></div>
+            <div className="stat-note">{t.result}</div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-top">
+              <span>{t.gpa}</span>
+              <span className="stat-icon green">◆</span>
+            </div>
+            <div className="stat-value">{gpa.toFixed(2)}<small>/ 4</small></div>
+            <div className="stat-note">{t.gpaNote}</div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-top">
+              <span>{t.credits}</span>
+              <span className="stat-icon orange">▣</span>
+            </div>
+            <div className="stat-value">{totalCredits}</div>
+            <div className="stat-note">{t.subjects}: {grades.length}</div>
+          </div>
+        </section>
+{preparedGrades.length > 0 && (
+          <section className="panel chart-panel">
+            <div className="panel-heading">
+              <div>
+                <div className="eyebrow">{t.system}</div>
+                <h2>{t.chartTitle}</h2>
+              </div>
+              {preparedGrades.length >= 2 && (
+                <div className="chart-highlights">
+                  <span className="highlight-badge best">
+                    ▲ {t.bestSubject}: {bestGrade.subject} ({bestGrade.percent.toFixed(0)}%)
+                  </span>
+                  <span className="highlight-badge low">
+                    ▼ {t.lowestSubject}: {lowestGrade.subject} ({lowestGrade.percent.toFixed(0)}%)
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="bars-list">
+              {preparedGrades.map((item) => {
+                const barClass =
+                  item.percent >= 90
+                    ? "bar-high"
+                    : item.percent >= 75
+                    ? "bar-mid"
+                    : "bar-low";
+
+                return (
+                  <div className="bar-row" key={item.id}>
+                    <div className="bar-info">
+                      <span className="bar-subject">{item.subject}</span>
+                      <span className="bar-meta">
+                        {item.score}/{item.maxScore} · {item.percent.toFixed(1)}%
+                      </span>
+                    </div>
+                    <div className="bar-track">
+                      <div
+                        className={`bar-fill ${barClass}`}
+                        style={{ width: `${Math.min(item.percent, 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+        <section className="content-grid">
+          <div className="panel grade-panel">
+            <div className="panel-heading">
+              <div>
+                <div className="eyebrow">{t.record}</div>
+                <h2>{t.recent}</h2>
+              </div>
+              <span className="count-badge">{grades.length}</span>
+            </div>
+
+            <input
+              className="search-input"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t.search}
+            />
+
+            {filteredGrades.length === 0 ? (
+              <div className="empty-state">
+                <div className="empty-icon">▤</div>
+                <p>{grades.length === 0 ? t.empty : t.noResults}</p>
+              </div>
+            ) : (
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>{t.subject}</th>
+                      <th>{t.result}</th>
+                      <th>{t.grade}</th>
+                      <th>{t.date}</th>
+                      <th>{t.actions}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredGrades.map((item) => (
+                      <tr key={item.id}>
+                        <td>
+                          <strong>{item.subject}</strong>
+                          <small className="subject-credit">
+                            {t.creditShort}: {item.credit}
+                          </small>
+                        </td>
+                        <td>
+                          <strong>
+                            {item.score}/{item.maxScore}
+                          </strong>
+                          <small className="subject-credit">
+                            {item.percent.toFixed(1)}%
+                          </small>
+                        </td>
+                        <td>
+                          <span className="grade-pill">
+                            {getFivePoint(item.percent)}
+                          </span>
+                        </td>
+                        <td>{item.date}</td>
+                        <td>
+                          <div className="row-actions">
+                            <button
+                              className="edit-button"
+                              onClick={() => editGrade(item)}
+                              title={t.edit}
+                            >
+                              ✎
+                            </button>
+                            <button
+                              className="delete-button"
+                              onClick={() => deleteGrade(item.id)}
+                              title={t.delete}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          <div className="panel form-panel" id="grade-form">
+            <div className="eyebrow">{t.newRecord}</div>
+            <h2>{editingId ? t.update : t.addGrade}</h2>
+
+            <form onSubmit={handleSubmit}>
+              <label>{t.subject}</label>
+              <input
+                type="text"
+                placeholder={t.placeholder}
+                value={form.subject}
+                onChange={(e) =>
+                  setForm({ ...form, subject: e.target.value })
+                }
+                required
+              />
+
+              <div className="form-row">
+                <div>
+                  <label>{t.score}</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={form.score}
+                    onChange={(e) =>
+                      setForm({ ...form, score: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+                <div>
+                  <label>{t.maxScore}</label>
+                  <input
+                    type="number"
+                    min="1"
+                    step="any"
+                    value={form.maxScore}
+                    onChange={(e) =>
+                      setForm({ ...form, maxScore: e.target.value })
+                    }
+                    required
+                  />
+                </div>
+              </div>
+
+              <label>{t.credit}</label>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                value={form.credit}
+                onChange={(e) =>
+                  setForm({ ...form, credit: e.target.value })
+                }
+                required
+              />
+
+              <button className="submit-button" type="submit">
+                {editingId ? t.update : `+ ${t.add}`}
+              </button>
+
+              {editingId && (
+                <button
+                  className="cancel-button"
+                  type="button"
+                  onClick={resetForm}
+                >
+                  {t.cancel}
+                </button>
+              )}
+            </form>
+          </div>
+        </section>
+
+        <footer>
+          <span>GRADELY © 2026</span>
+          <span>SMART ACADEMIC PERFORMANCE SYSTEM</span>
+        </footer>
+      </main>
+    </div>
+  );
+}
+
+export default App;
