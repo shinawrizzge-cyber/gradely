@@ -38,6 +38,10 @@ const translations = {
     system: "Академиялық көрсеткіштер",
     noResults: "Іздеу бойынша нәтиже табылмады",
     overview: "ШОЛУ",
+    analytics: "ТАЛДАУ",
+overviewLabel: "ЖАЛПЫ ШОЛУ",
+comparison: "САЛЫСТЫРУ",
+goalTracker: "МАҚСАТТЫ БАҚЫЛАУ",
     record: "ОҚУ ЖУРНАЛЫ",
     newRecord: "ЖАҢА ЖАЗБА",
     gpaNote: "Есептік GPA",
@@ -116,6 +120,10 @@ const translations = {
     system: "Академические показатели",
     noResults: "Поиск не дал результатов",
     overview: "ОБЗОР",
+    analytics: "АНАЛИТИКА",
+overviewLabel: "ОБЗОР",
+comparison: "СРАВНЕНИЕ",
+goalTracker: "КОНТРОЛЬ ЦЕЛИ",
     record: "УЧЕБНЫЕ ЗАПИСИ",
     newRecord: "НОВАЯ ЗАПИСЬ",
     gpaNote: "Расчётный GPA",
@@ -194,6 +202,10 @@ const translations = {
     system: "Academic Statistics",
     noResults: "No matching results",
     overview: "OVERVIEW",
+    analytics: "ANALYTICS",
+overviewLabel: "OVERVIEW",
+comparison: "COMPARISON",
+goalTracker: "GOAL TRACKER",
     record: "ACADEMIC RECORD",
     newRecord: "NEW RECORD",
     gpaNote: "GPA estimate",
@@ -860,7 +872,7 @@ function App() {
         {activePage === "charts" && (
           <section className="charts-page">
             <div className="panel charts-heading">
-              <div className="eyebrow">GRADELY / ANALYTICS</div>
+              <div className="eyebrow">GRADELY / {t.analytics}</div>
               <h2>{t.charts}</h2>
               <p>{t.chartTitle}</p>
             </div>
@@ -871,7 +883,7 @@ function App() {
               <>
                 <div className="charts-grid">
                   <section className="panel analytics-card line-card">
-                    <div className="eyebrow">01 / ANALYTICS</div>
+                    <div className="eyebrow">01 / {t.analytics}</div>
                     <h3>{t.lineChart}</h3>
                     <div className="line-chart-wrap">
                       <div className="line-y-labels"><span>100%</span><span>50%</span><span>0%</span></div>
@@ -888,12 +900,20 @@ function App() {
                   </section>
 
                   <section className="panel analytics-card donut-card">
-                    <div className="eyebrow">02 / OVERVIEW</div>
+                    <div className="eyebrow">02 / {t.overviewLabel}</div>
                     <h3>{t.distribution}</h3>
                     <div className="donut-layout">
                       <div className="donut-chart" style={{ background: donutGradient }}>
-                        <div className="donut-hole"><strong>{distributionTotal}</strong><small>{t.subjects}</small></div>
-                      </div>
+                       <div
+  className="donut-hole"
+  style={{
+    background: dark ? "#151a27" : "#ffffff",
+    color: dark ? "#ffffff" : "#202638"
+  }}
+>
+  <strong>{distributionTotal}</strong>
+  <small>{t.subjects}</small>
+</div>
                       <div className="donut-legend">
                         {gradeBuckets.map((item) => (
                           <div className="legend-row" key={item.key}>
@@ -907,7 +927,7 @@ function App() {
                   </section>
 
                   <section className="panel analytics-card subject-chart-card">
-                    <div className="eyebrow">03 / COMPARISON</div>
+                    <div className="eyebrow">03 / {t.comparison}</div>
                     <h3>{t.subjectComparison}</h3>
                     <div className="analytics-bars">
                       {chartGrades.map((item) => (
@@ -920,7 +940,7 @@ function App() {
                   </section>
 
                   <section className="panel analytics-card goal-chart-card">
-                    <div className="eyebrow">04 / GOAL TRACKER</div>
+                    <div className="eyebrow">04 / {t.goalTracker}</div>
                     <h3>{t.goalProgress}</h3>
                     <div className="goal-chart-number">{average >= Number(goalTarget) ? 100 : Math.min(100, (average / Number(goalTarget)) * 100).toFixed(0)}<small>%</small></div>
                     <div className="analytics-goal-track"><div style={{ width: `${average >= Number(goalTarget) ? 100 : Math.min(100, (average / Number(goalTarget)) * 100)}%` }} /></div>
