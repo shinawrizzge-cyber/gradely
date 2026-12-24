@@ -1025,3 +1025,40 @@ footer {
     padding: 17px;
   }
 }
+/* GRADELY Charts page — App.css файлының ең соңына қосыңыз */
+.charts-page { display: grid; gap: 20px; }
+.charts-heading { padding: 24px; }
+.charts-heading h2 { margin: 8px 0; }
+.charts-heading p, .chart-footnote { color: var(--muted, #8b91a5); }
+.charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.analytics-card { min-width: 0; padding: 22px; }
+.analytics-card h3 { margin: 8px 0 22px; font-size: 17px; }
+.line-chart-wrap { position: relative; height: 210px; padding-left: 42px; }
+.line-y-labels { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; justify-content: space-between; color: var(--muted, #8b91a5); font-size: 11px; padding: 4px 0 18px; }
+.line-chart { width: 100%; height: 100%; overflow: visible; }
+.chart-grid-line { stroke: var(--border, rgba(140,150,170,.2)); stroke-width: .6; stroke-dasharray: 2 2; }
+.chart-line { fill: none; stroke: #7c75ff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.chart-point { fill: #7c75ff; stroke: var(--panel, #171b2a); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.line-chart-labels { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 2px 42px; }
+.line-chart-labels span { flex: 0 0 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted, #8b91a5); font-size: 11px; }
+.chart-footnote { display: block; margin-top: 12px; font-size: 12px; }
+.donut-layout { display: flex; align-items: center; justify-content: center; gap: 24px; min-height: 210px; flex-wrap: wrap; }
+.donut-chart { width: 176px; height: 176px; flex: 0 0 176px; border-radius: 50%; display: grid; place-items: center; }
+.donut-hole { width: 112px; height: 112px; border-radius: 50%; background: var(--card, #171b2a); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.donut-hole strong { font-size: 28px; }
+.donut-hole small { color: var(--muted, #8b91a5); font-size: 11px; }
+.donut-legend { display: grid; gap: 12px; min-width: 170px; }
+.legend-row { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 8px; font-size: 12px; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+.analytics-bars { display: grid; gap: 18px; }
+.analytics-bar-heading { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; font-size: 13px; }
+.analytics-bar-heading span { overflow: hidden; text-overflow: ellipsis; }
+.analytics-bar-track, .analytics-goal-track { height: 9px; overflow: hidden; border-radius: 20px; background: var(--border, rgba(140,150,170,.2)); }
+.analytics-bar-track div, .analytics-goal-track div { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7770f5, #42c6a5); transition: width .35s ease; }
+.goal-chart-number { font-size: 48px; font-weight: 750; margin: 22px 0 14px; }
+.goal-chart-number small { font-size: 20px; color: var(--muted, #8b91a5); margin-left: 3px; }
+.analytics-goal-track { height: 13px; }
+.goal-chart-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 14px; color: var(--muted, #8b91a5); font-size: 12px; }
+.chart-empty { padding: 30px; color: var(--muted, #8b91a5); }
+@media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .analytics-card { padding: 16px; } .donut-layout { gap: 16px; } .donut-chart { width: 150px; height: 150px; flex-basis: 150px; } .donut-hole { width: 96px; height: 96px; } .goal-chart-number { font-size: 40px; } }
