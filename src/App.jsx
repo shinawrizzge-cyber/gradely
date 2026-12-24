@@ -49,7 +49,15 @@ const translations = {
     user: "GRADELY пайдаланушысы",
     chartTitle: "Үлгерім диаграммасы",
     bestSubject: "Үздік пән",
-    lowestSubject: "Назар аудару керек"
+    lowestSubject: "Назар аудару керек",
+    goals: "Мақсаттар",
+    currentAverage: "Қазіргі орташа балл",
+    targetAverage: "Мақсатты орташа балл (%)",
+    saveGoal: "Мақсатты сақтау",
+    goalProgress: "Мақсатқа жету деңгейі",
+    remaining: "Қажетті айырмашылық",
+    goalReached: "Мақсат орындалды!",
+    goalHint: "Келесі семестрге өз мақсатыңды белгіле."
   },
   ru: {
     subtitle: "Система управления успеваемостью",
@@ -97,7 +105,15 @@ const translations = {
     user: "Пользователь GRADELY",
     chartTitle: "Диаграмма успеваемости",
     bestSubject: "Лучший предмет",
-    lowestSubject: "Требует внимания"
+    lowestSubject: "Требует внимания",
+    goals: "Цели",
+    currentAverage: "Текущий средний балл",
+    targetAverage: "Целевой средний балл (%)",
+    saveGoal: "Сохранить цель",
+    goalProgress: "Прогресс достижения цели",
+    remaining: "Осталось набрать",
+    goalReached: "Цель достигнута!",
+    goalHint: "Установите цель на следующий семестр."
   },
   en: {
     subtitle: "Smart Academic Performance System",
@@ -145,7 +161,15 @@ const translations = {
     user: "GRADELY user",
     chartTitle: "Performance Chart",
     bestSubject: "Top subject",
-    lowestSubject: "Needs focus"
+    lowestSubject: "Needs focus",
+    goals: "Goals",
+    currentAverage: "Current average",
+    targetAverage: "Target average (%)",
+    saveGoal: "Save goal",
+    goalProgress: "Goal progress",
+    remaining: "Points remaining",
+    goalReached: "Goal achieved!",
+    goalHint: "Set your target for the next semester."
   }
 };
 
@@ -191,6 +215,12 @@ function App() {
   const [activePage, setActivePage] = useState("dashboard");
   const [search, setSearch] = useState("");
 
+  const [goalTarget, setGoalTarget] = useState(() => {
+    const saved = Number(localStorage.getItem("gradely-goal-target"));
+    return Number.isFinite(saved) && saved > 0 ? String(saved) : "90";
+  });
+  const [goalInput, setGoalInput] = useState(goalTarget);
+
   const [form, setForm] = useState({
     subject: "",
     score: "",
@@ -211,6 +241,10 @@ function App() {
   useEffect(() => {
     localStorage.setItem("gradely-theme", dark ? "dark" : "light");
   }, [dark]);
+
+  useEffect(() => {
+    localStorage.setItem("gradely-goal-target", goalTarget);
+  }, [goalTarget]);
 
   const preparedGrades = grades.map((item) => ({
     ...item,
@@ -336,6 +370,22 @@ function App() {
     }
   }
 
+  function saveGoal(event) {
+    event.preventDefault();
+    const value = Number(goalInput);
+
+    if (!Number.isFinite(value) || value <= 0 || value > 100) {
+      alert(language === "ru"
+        ? "Введите цель от 1 до 100."
+        : language === "en"
+        ? "Enter a target between 1 and 100."
+        : "Мақсатты 1 мен 100 аралығында енгізіңіз.");
+      return;
+    }
+
+    setGoalTarget(String(value));
+  }
+
   function openPage(page) {
     setActivePage(page);
     setEditingId(null);
@@ -369,6 +419,14 @@ function App() {
           onClick={() => openPage("grades")}
         >
           <span>▤</span> {t.grades}
+        </button>
+
+        <button
+          type="button"
+          className={`nav-item ${activePage === "goals" ? "active" : ""}`}
+          onClick={() => openPage("goals")}
+        >
+          <span>◎</span> {t.goals}
         </button>
 
         <div className="sidebar-bottom">
@@ -671,6 +729,66 @@ function App() {
               </div>
             </section>
           </>
+        )}
+
+        {activePage === "goals" && (
+          <section className="content-grid grades-page">
+            <div className="panel grade-panel">
+              <div className="eyebrow">GRADELY / GOALS</div>
+              <h2>{t.goals}</h2>
+              <p>{t.goalHint}</p>
+
+              <div className="stats-grid goal-stats">
+                <div className="stat-card">
+                  <div className="stat-top"><span>{t.currentAverage}</span></div>
+                  <div className="stat-value">{average.toFixed(1)}<small>%</small></div>
+                </div>
+                <div className="stat-card">
+                  <div className="stat-top"><span>{t.targetAverage}</span></div>
+                  <div className="stat-value">{Number(goalTarget).toFixed(1)}<small>%</small></div>
+                </div>
+                <div className="stat-card">
+                  <div className="stat-top"><span>{t.remaining}</span></div>
+                  <div className="stat-value">
+                    {Math.max(0, Number(goalTarget) - average).toFixed(1)}<small>%</small>
+                  </div>
+                </div>
+              </div>
+
+              <div className="panel goal-progress-panel">
+                <div className="panel-heading">
+                  <h3>{t.goalProgress}</h3>
+                  <strong>{average >= Number(goalTarget) ? 100 : Math.min(100, (average / Number(goalTarget)) * 100).toFixed(0)}%</strong>
+                </div>
+                <div className="progress goal-progress">
+                  <div
+                    style={{
+                      width: `${average >= Number(goalTarget) ? 100 : Math.min(100, (average / Number(goalTarget)) * 100)}%`
+                    }}
+                  />
+                </div>
+                <p>
+                  {average >= Number(goalTarget)
+                    ? t.goalReached
+                    : `${t.remaining}: ${Math.max(0, Number(goalTarget) - average).toFixed(1)}%`}
+                </p>
+              </div>
+
+              <form className="goal-form" onSubmit={saveGoal}>
+                <label>{t.targetAverage}</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  step="0.1"
+                  value={goalInput}
+                  onChange={(event) => setGoalInput(event.target.value)}
+                  required
+                />
+                <button className="submit-button" type="submit">{t.saveGoal}</button>
+              </form>
+            </div>
+          </section>
         )}
 
         {activePage === "grades" && (
