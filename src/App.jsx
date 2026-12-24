@@ -904,15 +904,17 @@ function App() {
                     <h3>{t.distribution}</h3>
                     <div className="donut-layout">
                       <div className="donut-chart" style={{ background: donutGradient }}>
-                       <div
-  className="donut-hole"
-  style={{
-    background: dark ? "#151a27" : "#ffffff",
-    color: dark ? "#ffffff" : "#202638"
-  }}
->
-  <strong>{distributionTotal}</strong>
-  <small>{t.subjects}</small>
+                       <div className="donut-chart" style={{ background: donutGradient }}>
+  <div
+    className="donut-hole"
+    style={{
+      background: dark ? "#151a27" : "#ffffff",
+      color: dark ? "#ffffff" : "#202638",
+    }}
+  >
+    <strong>{distributionTotal}</strong>
+    <small>{t.subjects}</small>
+  </div>
 </div>
                       <div className="donut-legend">
                         {gradeBuckets.map((item) => (
