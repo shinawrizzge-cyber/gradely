@@ -902,30 +902,36 @@ function App() {
                   <section className="panel analytics-card donut-card">
                     <div className="eyebrow">02 / {t.overviewLabel}</div>
                     <h3>{t.distribution}</h3>
-                    <div className="donut-layout">
-                      <div className="donut-chart" style={{ background: donutGradient }}>
-                       <div className="donut-chart" style={{ background: donutGradient }}>
+<div className="donut-layout">
   <div
-    className="donut-hole"
-    style={{
-      background: dark ? "#151a27" : "#ffffff",
-      color: dark ? "#ffffff" : "#202638",
-    }}
+    className="donut-chart"
+    style={{ background: donutGradient }}
   >
-    <strong>{distributionTotal}</strong>
-    <small>{t.subjects}</small>
+    <div
+      className="donut-hole"
+      style={{
+        background: dark ? "#151a27" : "#ffffff",
+        color: dark ? "#ffffff" : "#202638",
+      }}
+    >
+      <strong>{distributionTotal}</strong>
+      <small>{t.subjects}</small>
+    </div>
+  </div>
+
+  <div className="donut-legend">
+    {gradeBuckets.map((item) => (
+      <div className="legend-row" key={item.key}>
+        <span
+          className="legend-dot"
+          style={{ background: item.color }}
+        />
+        <span>{t[item.key]}</span>
+        <strong>{item.count}</strong>
+      </div>
+    ))}
   </div>
 </div>
-                      <div className="donut-legend">
-                        {gradeBuckets.map((item) => (
-                          <div className="legend-row" key={item.key}>
-                            <span className="legend-dot" style={{ background: item.color }} />
-                            <span>{t[item.key]}</span>
-                            <strong>{item.count}</strong>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
                   </section>
 
                   <section className="panel analytics-card subject-chart-card">
