@@ -51,6 +51,19 @@ const translations = {
     bestSubject: "Үздік пән",
     lowestSubject: "Назар аудару керек",
     goals: "Мақсаттар",
+    settings: "Баптаулар",
+    profile: "Профиль",
+    fullName: "Студенттің аты",
+    gradingScale: "Бағалау шкаласы",
+    standardScale: "Стандартты (90 / 75 / 50)",
+    strictScale: "Жоғары талап (95 / 80 / 60)",
+    notifications: "Хабарландырулар",
+    notificationsHint: "Жүйелік еске салғыштарды қосу",
+    appearance: "Сыртқы көрініс",
+    languageLabel: "Интерфейс тілі",
+    about: "Жүйе туралы",
+    aboutText: "GRADELY — оқу үлгерімін бақылауға және академиялық мақсат қоюға арналған жүйе.",
+    settingsSaved: "Баптаулар автоматты түрде сақталады",
     currentAverage: "Қазіргі орташа балл",
     targetAverage: "Мақсатты орташа балл (%)",
     saveGoal: "Мақсатты сақтау",
@@ -107,6 +120,19 @@ const translations = {
     bestSubject: "Лучший предмет",
     lowestSubject: "Требует внимания",
     goals: "Цели",
+    settings: "Настройки",
+    profile: "Профиль",
+    fullName: "Имя студента",
+    gradingScale: "Шкала оценивания",
+    standardScale: "Стандартная (90 / 75 / 50)",
+    strictScale: "Повышенные требования (95 / 80 / 60)",
+    notifications: "Уведомления",
+    notificationsHint: "Включить системные напоминания",
+    appearance: "Внешний вид",
+    languageLabel: "Язык интерфейса",
+    about: "О системе",
+    aboutText: "GRADELY — система для отслеживания успеваемости и постановки академических целей.",
+    settingsSaved: "Настройки сохраняются автоматически",
     currentAverage: "Текущий средний балл",
     targetAverage: "Целевой средний балл (%)",
     saveGoal: "Сохранить цель",
@@ -163,6 +189,19 @@ const translations = {
     bestSubject: "Top subject",
     lowestSubject: "Needs focus",
     goals: "Goals",
+    settings: "Settings",
+    profile: "Profile",
+    fullName: "Student name",
+    gradingScale: "Grading scale",
+    standardScale: "Standard (90 / 75 / 50)",
+    strictScale: "Advanced (95 / 80 / 60)",
+    notifications: "Notifications",
+    notificationsHint: "Enable system reminders",
+    appearance: "Appearance",
+    languageLabel: "Interface language",
+    about: "About the system",
+    aboutText: "GRADELY is a system for tracking academic performance and setting study goals.",
+    settingsSaved: "Settings are saved automatically",
     currentAverage: "Current average",
     targetAverage: "Target average (%)",
     saveGoal: "Save goal",
@@ -173,7 +212,13 @@ const translations = {
   }
 };
 
-function getFivePoint(percent) {
+function getFivePoint(percent, scale = "standard") {
+  if (scale === "strict") {
+    if (percent >= 95) return 5;
+    if (percent >= 80) return 4;
+    if (percent >= 60) return 3;
+    return 2;
+  }
   if (percent >= 90) return 5;
   if (percent >= 75) return 4;
   if (percent >= 50) return 3;
@@ -220,6 +265,9 @@ function App() {
     return Number.isFinite(saved) && saved > 0 ? String(saved) : "90";
   });
   const [goalInput, setGoalInput] = useState(goalTarget);
+  const [profileName, setProfileName] = useState(() => localStorage.getItem("gradely-profile-name") || "Студент");
+  const [gradingScale, setGradingScale] = useState(() => localStorage.getItem("gradely-grading-scale") || "standard");
+  const [notificationsEnabled, setNotificationsEnabled] = useState(() => localStorage.getItem("gradely-notifications") !== "false");
 
   const [form, setForm] = useState({
     subject: "",
@@ -245,6 +293,18 @@ function App() {
   useEffect(() => {
     localStorage.setItem("gradely-goal-target", goalTarget);
   }, [goalTarget]);
+
+  useEffect(() => {
+    localStorage.setItem("gradely-profile-name", profileName);
+  }, [profileName]);
+
+  useEffect(() => {
+    localStorage.setItem("gradely-grading-scale", gradingScale);
+  }, [gradingScale]);
+
+  useEffect(() => {
+    localStorage.setItem("gradely-notifications", String(notificationsEnabled));
+  }, [notificationsEnabled]);
 
   const preparedGrades = grades.map((item) => ({
     ...item,
@@ -429,11 +489,19 @@ function App() {
           <span>◎</span> {t.goals}
         </button>
 
+        <button
+          type="button"
+          className={`nav-item ${activePage === "settings" ? "active" : ""}`}
+          onClick={() => openPage("settings")}
+        >
+          <span>⚙</span> {t.settings}
+        </button>
+
         <div className="sidebar-bottom">
           <div className="profile">
-            <div className="avatar">S</div>
+            <div className="avatar">{(profileName.trim()[0] || "S").toUpperCase()}</div>
             <div>
-              <strong>{t.student}</strong>
+              <strong>{profileName || t.student}</strong>
               <small>{t.user}</small>
             </div>
           </div>
@@ -623,7 +691,7 @@ function App() {
                             </td>
                             <td>
                               <span className="grade-pill">
-                                {getFivePoint(item.percent)}
+                                {getFivePoint(item.percent, gradingScale)}
                               </span>
                             </td>
                             <td>{item.date}</td>
@@ -791,6 +859,117 @@ function App() {
           </section>
         )}
 
+        {activePage === "settings" && (
+          <section className="settings-page">
+            <div className="panel settings-header">
+              <div className="eyebrow">GRADELY / SETTINGS</div>
+              <h2>{t.settings}</h2>
+              <p>{t.settingsSaved}</p>
+            </div>
+
+            <div className="settings-grid">
+              <section className="panel settings-card">
+                <div className="settings-card-heading">
+                  <span className="settings-icon">◉</span>
+                  <div>
+                    <h3>{t.profile}</h3>
+                    <p>{t.fullName}</p>
+                  </div>
+                </div>
+                <label htmlFor="profile-name">{t.fullName}</label>
+                <input
+                  id="profile-name"
+                  type="text"
+                  value={profileName}
+                  maxLength={40}
+                  onChange={(event) => setProfileName(event.target.value)}
+                  placeholder={t.student}
+                />
+              </section>
+
+              <section className="panel settings-card">
+                <div className="settings-card-heading">
+                  <span className="settings-icon">▤</span>
+                  <div>
+                    <h3>{t.gradingScale}</h3>
+                    <p>{t.result}</p>
+                  </div>
+                </div>
+                <label htmlFor="grading-scale">{t.gradingScale}</label>
+                <select
+                  id="grading-scale"
+                  value={gradingScale}
+                  onChange={(event) => setGradingScale(event.target.value)}
+                >
+                  <option value="standard">{t.standardScale}</option>
+                  <option value="strict">{t.strictScale}</option>
+                </select>
+                <small className="settings-note">{language === "ru" ? "Изменение шкалы обновит отображаемые оценки." : language === "en" ? "Changing the scale updates displayed grades." : "Шкаланы өзгерту пән бағаларын қайта есептейді."}</small>
+              </section>
+
+              <section className="panel settings-card">
+                <div className="settings-card-heading">
+                  <span className="settings-icon">◌</span>
+                  <div>
+                    <h3>{t.notifications}</h3>
+                    <p>{t.notificationsHint}</p>
+                  </div>
+                </div>
+                <label className="settings-toggle">
+                  <span>{t.notifications}</span>
+                  <input
+                    type="checkbox"
+                    checked={notificationsEnabled}
+                    onChange={(event) => setNotificationsEnabled(event.target.checked)}
+                  />
+                  <span className="toggle-track" aria-hidden="true" />
+                </label>
+              </section>
+
+              <section className="panel settings-card">
+                <div className="settings-card-heading">
+                  <span className="settings-icon">◐</span>
+                  <div>
+                    <h3>{t.appearance}</h3>
+                    <p>{t.languageLabel}</p>
+                  </div>
+                </div>
+                <label htmlFor="settings-language">{t.languageLabel}</label>
+                <select
+                  id="settings-language"
+                  value={language}
+                  onChange={(event) => setLanguage(event.target.value)}
+                >
+                  <option value="kk">Қазақша</option>
+                  <option value="ru">Русский</option>
+                  <option value="en">English</option>
+                </select>
+                <label className="settings-toggle settings-theme-toggle">
+                  <span>{dark ? t.dark : t.light}</span>
+                  <input
+                    type="checkbox"
+                    checked={dark}
+                    onChange={(event) => setDark(event.target.checked)}
+                  />
+                  <span className="toggle-track" aria-hidden="true" />
+                </label>
+              </section>
+
+              <section className="panel settings-card settings-about">
+                <div className="settings-card-heading">
+                  <span className="settings-icon">G</span>
+                  <div>
+                    <h3>{t.about}</h3>
+                    <p>GRADELY · 2026</p>
+                  </div>
+                </div>
+                <p>{t.aboutText}</p>
+                <small className="settings-note">SMART ACADEMIC PERFORMANCE SYSTEM</small>
+              </section>
+            </div>
+          </section>
+        )}
+
         {activePage === "grades" && (
           <section className="content-grid grades-page">
             <div className="panel grade-panel">
@@ -843,7 +1022,7 @@ function App() {
                           </td>
                           <td>
                             <span className="grade-pill">
-                              {getFivePoint(item.percent)}
+                              {getFivePoint(item.percent, gradingScale)}
                             </span>
                           </td>
                           <td>{item.date}</td>
