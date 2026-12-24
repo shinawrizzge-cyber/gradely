@@ -51,6 +51,15 @@ const translations = {
     bestSubject: "Үздік пән",
     lowestSubject: "Назар аудару керек",
     goals: "Мақсаттар",
+    charts: "Диаграммалар",
+    lineChart: "Үлгерім динамикасы",
+    distribution: "Бағалардың үлестірілуі",
+    subjectComparison: "Пәндер бойынша салыстыру",
+    excellent: "Өте жақсы (90–100%)",
+    good: "Жақсы (75–89%)",
+    averageLevel: "Орташа (50–74%)",
+    low: "Төмен (0–49%)",
+    noChartData: "Диаграмма құру үшін алдымен баға қосыңыз.",
     settings: "Баптаулар",
     profile: "Профиль",
     fullName: "Студенттің аты",
@@ -120,6 +129,15 @@ const translations = {
     bestSubject: "Лучший предмет",
     lowestSubject: "Требует внимания",
     goals: "Цели",
+    charts: "Диаграммы",
+    lineChart: "Динамика успеваемости",
+    distribution: "Распределение оценок",
+    subjectComparison: "Сравнение по предметам",
+    excellent: "Отлично (90–100%)",
+    good: "Хорошо (75–89%)",
+    averageLevel: "Средне (50–74%)",
+    low: "Низкий результат (0–49%)",
+    noChartData: "Сначала добавьте оценки, чтобы построить диаграммы.",
     settings: "Настройки",
     profile: "Профиль",
     fullName: "Имя студента",
@@ -189,6 +207,15 @@ const translations = {
     bestSubject: "Top subject",
     lowestSubject: "Needs focus",
     goals: "Goals",
+    charts: "Charts",
+    lineChart: "Performance over time",
+    distribution: "Grade distribution",
+    subjectComparison: "Subject comparison",
+    excellent: "Excellent (90–100%)",
+    good: "Good (75–89%)",
+    averageLevel: "Average (50–74%)",
+    low: "Low (0–49%)",
+    noChartData: "Add grades first to display charts.",
     settings: "Settings",
     profile: "Profile",
     fullName: "Student name",
@@ -343,6 +370,29 @@ function App() {
   const bestGrade = sortedByPercent[0];
   const lowestGrade = sortedByPercent[sortedByPercent.length - 1];
 
+  // Диаграммаларға арналған деректер
+  const chartGrades = [...preparedGrades];
+  const gradeBuckets = [
+    { key: "excellent", count: chartGrades.filter((item) => item.percent >= 90).length, color: "#22c58b" },
+    { key: "good", count: chartGrades.filter((item) => item.percent >= 75 && item.percent < 90).length, color: "#6688ff" },
+    { key: "averageLevel", count: chartGrades.filter((item) => item.percent >= 50 && item.percent < 75).length, color: "#f4b544" },
+    { key: "low", count: chartGrades.filter((item) => item.percent < 50).length, color: "#f06b78" },
+  ];
+  const distributionTotal = gradeBuckets.reduce((sum, item) => sum + item.count, 0);
+  let donutCursor = 0;
+  const donutGradient = distributionTotal
+    ? `conic-gradient(${gradeBuckets.map((item) => {
+        const start = donutCursor;
+        donutCursor += (item.count / distributionTotal) * 100;
+        return `${item.color} ${start}% ${donutCursor}%`;
+      }).join(", ")})`
+    : "conic-gradient(#687080 0% 100%)";
+  const linePoints = chartGrades.map((item, index) => ({
+    x: chartGrades.length === 1 ? 50 : 12 + (index / (chartGrades.length - 1)) * 76,
+    y: 88 - (Math.max(0, Math.min(100, item.percent)) / 100) * 76,
+    ...item,
+  }));
+
   function resetForm() {
     setForm({
       subject: "",
@@ -479,6 +529,14 @@ function App() {
           onClick={() => openPage("grades")}
         >
           <span>▤</span> {t.grades}
+        </button>
+
+        <button
+          type="button"
+          className={`nav-item ${activePage === "charts" ? "active" : ""}`}
+          onClick={() => openPage("charts")}
+        >
+          <span>▥</span> {t.charts}
         </button>
 
         <button
@@ -797,6 +855,82 @@ function App() {
               </div>
             </section>
           </>
+        )}
+
+        {activePage === "charts" && (
+          <section className="charts-page">
+            <div className="panel charts-heading">
+              <div className="eyebrow">GRADELY / ANALYTICS</div>
+              <h2>{t.charts}</h2>
+              <p>{t.chartTitle}</p>
+            </div>
+
+            {chartGrades.length === 0 ? (
+              <div className="panel chart-empty"><p>{t.noChartData}</p></div>
+            ) : (
+              <>
+                <div className="charts-grid">
+                  <section className="panel analytics-card line-card">
+                    <div className="eyebrow">01 / ANALYTICS</div>
+                    <h3>{t.lineChart}</h3>
+                    <div className="line-chart-wrap">
+                      <div className="line-y-labels"><span>100%</span><span>50%</span><span>0%</span></div>
+                      <svg className="line-chart" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={t.lineChart}>
+                        {[12, 50, 88].map((y) => <line key={y} x1="0" y1={y} x2="100" y2={y} className="chart-grid-line" />)}
+                        {linePoints.length > 1 && <polyline points={linePoints.map((point) => `${point.x},${point.y}`).join(" ")} className="chart-line" />}
+                        {linePoints.map((point) => <circle key={point.id} cx={point.x} cy={point.y} r="1.8" className="chart-point"><title>{point.subject}: {point.percent.toFixed(1)}%</title></circle>)}
+                      </svg>
+                    </div>
+                    <div className="line-chart-labels">
+                      {linePoints.map((point) => <span key={point.id} title={point.subject}>{point.subject}</span>)}
+                    </div>
+                    <small className="chart-footnote">{language === "ru" ? "Порядок добавления оценок" : language === "en" ? "Grades in entry order" : "Бағалар енгізілген ретімен көрсетіледі"}</small>
+                  </section>
+
+                  <section className="panel analytics-card donut-card">
+                    <div className="eyebrow">02 / OVERVIEW</div>
+                    <h3>{t.distribution}</h3>
+                    <div className="donut-layout">
+                      <div className="donut-chart" style={{ background: donutGradient }}>
+                        <div className="donut-hole"><strong>{distributionTotal}</strong><small>{t.subjects}</small></div>
+                      </div>
+                      <div className="donut-legend">
+                        {gradeBuckets.map((item) => (
+                          <div className="legend-row" key={item.key}>
+                            <span className="legend-dot" style={{ background: item.color }} />
+                            <span>{t[item.key]}</span>
+                            <strong>{item.count}</strong>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+
+                  <section className="panel analytics-card subject-chart-card">
+                    <div className="eyebrow">03 / COMPARISON</div>
+                    <h3>{t.subjectComparison}</h3>
+                    <div className="analytics-bars">
+                      {chartGrades.map((item) => (
+                        <div className="analytics-bar-row" key={item.id}>
+                          <div className="analytics-bar-heading"><span>{item.subject}</span><strong>{item.percent.toFixed(1)}%</strong></div>
+                          <div className="analytics-bar-track"><div style={{ width: `${Math.min(100, Math.max(0, item.percent))}%` }} /></div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className="panel analytics-card goal-chart-card">
+                    <div className="eyebrow">04 / GOAL TRACKER</div>
+                    <h3>{t.goalProgress}</h3>
+                    <div className="goal-chart-number">{average >= Number(goalTarget) ? 100 : Math.min(100, (average / Number(goalTarget)) * 100).toFixed(0)}<small>%</small></div>
+                    <div className="analytics-goal-track"><div style={{ width: `${average >= Number(goalTarget) ? 100 : Math.min(100, (average / Number(goalTarget)) * 100)}%` }} /></div>
+                    <div className="goal-chart-meta"><span>{t.currentAverage}: {average.toFixed(1)}%</span><span>{t.targetAverage}: {Number(goalTarget).toFixed(1)}%</span></div>
+                    <p className="chart-footnote">{average >= Number(goalTarget) ? t.goalReached : `${t.remaining}: ${Math.max(0, Number(goalTarget) - average).toFixed(1)}%`}</p>
+                  </section>
+                </div>
+              </>
+            )}
+          </section>
         )}
 
         {activePage === "goals" && (
