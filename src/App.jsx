@@ -898,7 +898,6 @@ function App() {
                     </div>
                     <small className="chart-footnote">{language === "ru" ? "Порядок добавления оценок" : language === "en" ? "Grades in entry order" : "Бағалар енгізілген ретімен көрсетіледі"}</small>
                   </section>
-
                   <section className="panel analytics-card donut-card">
                     <div className="eyebrow">02 / {t.overviewLabel}</div>
                     <h3>{t.distribution}</h3>
@@ -933,7 +932,6 @@ function App() {
   </div>
 </div>
                   </section>
-
                   <section className="panel analytics-card subject-chart-card">
                     <div className="eyebrow">03 / {t.comparison}</div>
                     <h3>{t.subjectComparison}</h3>
