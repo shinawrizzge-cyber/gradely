@@ -1610,3 +1610,199 @@ footer {
     margin-bottom: 12px;
   }
 }
+@media (max-width: 600px) {
+  .bottom-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    gap: 10px;
+  }
+
+  .bottom-nav button {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 11px;
+    padding: 8px 2px;
+    text-align: center;
+  }
+}
+/* GRADELY — MOBILE NAVIGATION FIX */
+
+@media (max-width: 760px) {
+  .app {
+    padding-bottom: 85px;
+  }
+
+  .sidebar {
+    height: 76px;
+    padding: 7px 5px;
+    gap: 3px;
+  }
+
+  .sidebar .nav-item {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 1px;
+    gap: 5px;
+    font-size: 9px;
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .sidebar .nav-item span {
+    font-size: 19px;
+    line-height: 1;
+  }
+
+  .content-grid {
+    gap: 20px;
+  }
+
+  .panel {
+    margin-bottom: 8px;
+  }
+
+  .charts-grid {
+    gap: 16px;
+  }
+
+  .analytics-card {
+    padding: 17px;
+  }
+}
+
+@media (max-width: 380px) {
+  .sidebar {
+    height: 72px;
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
+  .sidebar .nav-item {
+    font-size: 8px;
+    gap: 4px;
+  }
+}
+/* =================================
+   MOBILE MENU + PANEL FIX
+   ================================= */
+
+@media (max-width: 760px) {
+
+  /* Төменгі мәзір */
+  .sidebar {
+    height: 76px !important;
+    padding: 6px 3px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    gap: 0 !important;
+  }
+
+  .sidebar .brand,
+  .sidebar-label,
+  .sidebar-bottom {
+    display: none !important;
+  }
+
+  .sidebar .nav-item {
+    position: relative;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 62px !important;
+    padding: 5px 1px !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 4px !important;
+
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .sidebar .nav-item > span:first-child {
+    font-size: 17px !important;
+    line-height: 1 !important;
+    flex-shrink: 0;
+  }
+
+  .sidebar .nav-item .ai-badge {
+    position: absolute;
+    top: 1px;
+    right: 3px;
+    font-size: 7px !important;
+  }
+
+  /* Контент панельдері */
+  .content-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  .content-grid > .panel {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Панель тақырыптары */
+  .panel-heading {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .panel-heading h2,
+  .panel h2,
+  .analytics-card h3 {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.35;
+  }
+
+  /* Диаграммалар */
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+
+  .analytics-card {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .chart-highlights {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .highlight-badge {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Телефонда төменгі мәзір контентті жаппасын */
+  .main {
+    padding-bottom: 95px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .sidebar .nav-item {
+    font-size: 8px !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .sidebar .nav-item > span:first-child {
+    font-size: 15px !important;
+  }
+}
