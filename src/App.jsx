@@ -987,6 +987,128 @@ function sendAssistantMessage(message = assistantInput) {
           </>
         )}
 
+
+{activePage === "assistant" && (
+  <section className="assistant-page">
+    <div className="panel assistant-hero">
+      <div>
+        <div className="eyebrow">GRADELY / PERSONAL AI</div>
+        <h1>{t.assistant}</h1>
+        <p>{t.assistantDesc}</p>
+      </div>
+      <div className="assistant-hero-icon">✦</div>
+    </div>
+
+    <div className="assistant-chat panel">
+      <div className="assistant-chat-header">
+        <div className="assistant-avatar">✦</div>
+        <div>
+          <h3>GRADELY AI</h3>
+          <span>● {language === "ru" ? "Учебный помощник" : language === "en" ? "Study assistant" : "Оқу көмекшісі"}</span>
+        </div>
+      </div>
+
+      <div className="assistant-messages">
+        <div className="assistant-message bot-message">
+          <div className="message-avatar">✦</div>
+          <div className="message-content">
+            <strong>GRADELY AI</strong>
+            <p>{t.assistantWelcome}</p>
+            <p>
+              {language === "ru"
+                ? "Я могу проанализировать твои оценки и предложить рекомендации."
+                : language === "en"
+                ? "I can analyze your grades and suggest study recommendations."
+                : "Мен бағаларыңды талдап, оқу бойынша ұсыныстар бере аламын."}
+            </p>
+          </div>
+        </div>
+
+        {assistantMessages.map((message) => (
+          <div
+            key={message.id}
+            className={`assistant-message ${message.role === "user" ? "user-message" : "bot-message"}`}
+          >
+            {message.role === "assistant" && (
+              <div className="message-avatar">✦</div>
+            )}
+            <div className="message-content">
+              <strong>
+                {message.role === "user"
+                  ? language === "ru" ? "Вы" : language === "en" ? "You" : "Сен"
+                  : "GRADELY AI"}
+              </strong>
+              <p>{message.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="assistant-suggestions">
+        <button
+          type="button"
+          onClick={() => sendAssistantMessage(t.assistantAsk)}
+        >
+          ✦ {t.assistantAsk}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => sendAssistantMessage(
+            language === "ru"
+              ? "Дай рекомендации по учёбе"
+              : language === "en"
+              ? "Give me study recommendations"
+              : "Оқу бойынша ұсыныстар бер"
+          )}
+        >
+          ✧ {t.assistantRecommendations}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => sendAssistantMessage(
+            language === "ru"
+              ? "Составь мне учебный план"
+              : language === "en"
+              ? "Create a study plan for me"
+              : "Маған оқу жоспарын құрып бер"
+          )}
+        >
+          ▦ {t.assistantPlanner}
+        </button>
+      </div>
+
+      <form
+        className="assistant-input-area"
+        onSubmit={(event) => {
+          event.preventDefault();
+          sendAssistantMessage();
+        }}
+      >
+        <input
+          type="text"
+          value={assistantInput}
+          onChange={(event) => setAssistantInput(event.target.value)}
+          placeholder={t.assistantHint}
+        />
+
+        <button type="submit" disabled={!assistantInput.trim()}>
+          {t.assistantSend} ↗
+        </button>
+      </form>
+
+      <div className="assistant-disclaimer">
+        {language === "ru"
+          ? "Анализ основан на оценках, сохранённых в GRADELY."
+          : language === "en"
+          ? "Analysis is based on grades saved in GRADELY."
+          : "Талдау GRADELY жүйесінде сақталған бағаларға негізделеді."}
+      </div>
+    </div>
+  </section>
+)}
+
         {activePage === "charts" && (
           <section className="charts-page">
             <div className="panel charts-heading">
