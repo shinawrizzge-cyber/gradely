@@ -564,9 +564,17 @@ function sendAssistantMessage(message = assistantInput) {
 
   const normalized = text.toLowerCase();
 
-  const isPlanner = [
-    "жоспар", "кесте", "план", "расписан", "planner", "schedule"
-  ].some((word) => normalized.includes(word));
+const isPlanner = [
+  "жоспар",
+  "кесте",
+  "план",
+  "расписан",
+  "planner",
+  "schedule",
+  "study plan",
+  "create a plan",
+  "make a plan"
+].some((word) => normalized.includes(word));
 
   const isRecommendation = [
     "ұсыныс", "кеңес", "рекоменд", "совет",
