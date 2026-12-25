@@ -965,6 +965,12 @@ function App() {
               <div className="eyebrow">GRADELY / GOALS</div>
               <h2>{t.goals}</h2>
               <p>{t.goalHint}</p>
+              <div className="goal-visual">
+  <img
+    src="/images/goals-illustration.png"
+    alt="Academic goals illustration"
+  />
+</div>
 
               <div className="stats-grid goal-stats">
                 <div className="stat-card">
@@ -1116,6 +1122,12 @@ function App() {
               </section>
 
               <section className="panel settings-card settings-about">
+              <div className="about-visual">
+  <img
+    src="/images/about-bg.png"
+    alt="Modern university"
+  />
+</div>
                 <div className="settings-card-heading">
                   <span className="settings-icon">G</span>
                   <div>
