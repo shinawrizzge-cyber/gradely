@@ -1586,3 +1586,27 @@ footer {
     display: none;
   }
 }
+@media (max-width: 600px) {
+  .bottom-nav {
+    gap: 8px;
+  }
+
+  .bottom-nav button {
+    min-width: 0;
+    padding: 8px 4px;
+    font-size: 11px;
+  }
+
+  .bottom-nav span {
+    white-space: normal;
+    text-align: center;
+  }
+
+  .dashboard-grid {
+    gap: 16px;
+  }
+
+  .panel {
+    margin-bottom: 12px;
+  }
+}
