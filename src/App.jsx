@@ -337,6 +337,8 @@ function App() {
   const [editingId, setEditingId] = useState(null);
   const [activePage, setActivePage] = useState("dashboard");
   const [search, setSearch] = useState("");
+  const [assistantInput, setAssistantInput] = useState("");
+const [assistantMessages, setAssistantMessages] = useState([]);
 
   const [goalTarget, setGoalTarget] = useState(() => {
     const saved = Number(localStorage.getItem("gradely-goal-target"));
@@ -546,7 +548,76 @@ function App() {
 
     setGoalTarget(String(value));
   }
+function sendAssistantMessage(message = assistantInput) {
+  const text = message.trim();
 
+  if (!text) return;
+
+  const userMessage = {
+    id: Date.now(),
+    role: "user",
+    text
+  };
+
+  let response = "";
+
+  if (grades.length === 0) {
+    response = t.assistantNoGrades;
+  } else {
+    const best = bestGrade;
+    const weak = lowestGrade;
+
+    if (language === "ru") {
+      response =
+        `Вот анализ твоей успеваемости:\n\n` +
+        `Средний балл: ${average.toFixed(1)}%.\n` +
+        `Лучший предмет: ${best.subject} (${best.percent.toFixed(1)}%).\n` +
+        `Предмет, требующий внимания: ${weak.subject} (${weak.percent.toFixed(1)}%).\n\n` +
+        (average >= 90
+          ? "Отличный результат! Продолжай поддерживать такой уровень."
+          : average >= 75
+          ? "Хороший результат. Сосредоточься на предметах с более низкими баллами."
+          : "Рекомендую повторить сложные темы и составить регулярный план занятий.") +
+        `\n\nЭто анализ на основе оценок, сохранённых в GRADELY.`;
+    } else if (language === "en") {
+      response =
+        `Here is your academic performance analysis:\n\n` +
+        `Average score: ${average.toFixed(1)}%.\n` +
+        `Best subject: ${best.subject} (${best.percent.toFixed(1)}%).\n` +
+        `Subject that needs attention: ${weak.subject} (${weak.percent.toFixed(1)}%).\n\n` +
+        (average >= 90
+          ? "Excellent result! Keep maintaining this level."
+          : average >= 75
+          ? "Good result. Focus on subjects with lower scores."
+          : "Review difficult topics and create a regular study plan.") +
+        `\n\nThis analysis is based on grades saved in GRADELY.`;
+    } else {
+      response =
+        `Сенің оқу үлгеріміңнің талдауы:\n\n` +
+        `Орташа нәтижең: ${average.toFixed(1)}%.\n` +
+        `Үздік пәнің: ${best.subject} (${best.percent.toFixed(1)}%).\n` +
+        `Назар аудару керек пән: ${weak.subject} (${weak.percent.toFixed(1)}%).\n\n` +
+        (average >= 90
+          ? "Керемет нәтиже! Осы деңгейді сақтауға тырыс."
+          : average >= 75
+          ? "Жақсы нәтиже. Баллы төмен пәндерге көбірек көңіл бөл."
+          : "Қиын тақырыптарды қайталап, тұрақты оқу жоспарын құруды ұсынамын.") +
+        `\n\nБұл талдау GRADELY жүйесінде сақталған бағаларыңа негізделген.`;
+    }
+  }
+
+  setAssistantMessages((previous) => [
+    ...previous,
+    userMessage,
+    {
+      id: Date.now() + 1,
+      role: "assistant",
+      text: response
+    }
+  ]);
+
+  setAssistantInput("");
+}
   function openPage(page) {
     setActivePage(page);
     setEditingId(null);
