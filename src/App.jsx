@@ -55,6 +55,19 @@ goalTracker: "МАҚСАТТЫ БАҚЫЛАУ",
     bestSubject: "Үздік пән",
     lowestSubject: "Назар аудару керек",
     goals: "Мақсаттар",
+    assistant: "AI көмекші",
+assistantDesc: "Сіздің жеке оқу көмекшіңіз",
+assistantWelcome: "Сәлем! Мен GRADELY AI көмекшісімін.",
+assistantHint: "Оқу үлгерімің туралы сұра...",
+assistantSend: "Жіберу",
+assistantAnalysis: "Үлгерім талдауы",
+assistantRecommendations: "Ұсыныстар",
+assistantPlanner: "Оқу жоспары",
+assistantNoGrades: "Алдымен бағаларыңды қос. Сонда мен үлгеріміңді талдай аламын.",
+assistantAverage: "Сенің орташа нәтижең",
+assistantBest: "Ең жақсы пәнің",
+assistantWeak: "Назар аудару керек пән",
+assistantAsk: "Маған үлгерімімді талдап бер",
     charts: "Диаграммалар",
     lineChart: "Үлгерім динамикасы",
     distribution: "Бағалардың үлестірілуі",
@@ -137,6 +150,19 @@ goalTracker: "КОНТРОЛЬ ЦЕЛИ",
     bestSubject: "Лучший предмет",
     lowestSubject: "Требует внимания",
     goals: "Цели",
+    assistant: "AI-помощник",
+assistantDesc: "Твой персональный учебный помощник",
+assistantWelcome: "Привет! Я GRADELY AI-помощник.",
+assistantHint: "Спроси о своей успеваемости...",
+assistantSend: "Отправить",
+assistantAnalysis: "Анализ успеваемости",
+assistantRecommendations: "Рекомендации",
+assistantPlanner: "Учебный план",
+assistantNoGrades: "Сначала добавь оценки. Тогда я смогу проанализировать твою успеваемость.",
+assistantAverage: "Твой средний результат",
+assistantBest: "Лучший предмет",
+assistantWeak: "Предмет, требующий внимания",
+assistantAsk: "Проанализируй мою успеваемость",
     charts: "Диаграммы",
     lineChart: "Динамика успеваемости",
     distribution: "Распределение оценок",
@@ -219,6 +245,19 @@ goalTracker: "GOAL TRACKER",
     bestSubject: "Top subject",
     lowestSubject: "Needs focus",
     goals: "Goals",
+    assistant: "AI Assistant",
+assistantDesc: "Your personal study assistant",
+assistantWelcome: "Hello! I am your GRADELY AI assistant.",
+assistantHint: "Ask about your academic performance...",
+assistantSend: "Send",
+assistantAnalysis: "Performance Analysis",
+assistantRecommendations: "Recommendations",
+assistantPlanner: "Study Planner",
+assistantNoGrades: "Add your grades first so I can analyze your performance.",
+assistantAverage: "Your average score",
+assistantBest: "Best subject",
+assistantWeak: "Subject that needs attention",
+assistantAsk: "Analyze my academic performance",
     charts: "Charts",
     lineChart: "Performance over time",
     distribution: "Grade distribution",
@@ -558,6 +597,14 @@ function App() {
         >
           <span>◎</span> {t.goals}
         </button>
+        <button
+  type="button"
+  className={`nav-item ${activePage === "assistant" ? "active" : ""}`}
+  onClick={() => openPage("assistant")}
+>
+  <span>✦</span> {t.assistant}
+  <span className="ai-badge">AI</span>
+</button>
 
         <button
           type="button"
