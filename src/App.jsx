@@ -548,6 +548,7 @@ const [assistantMessages, setAssistantMessages] = useState([]);
 
     setGoalTarget(String(value));
   }
+
 function sendAssistantMessage(message = assistantInput) {
   const text = message.trim();
 
@@ -561,9 +562,105 @@ function sendAssistantMessage(message = assistantInput) {
 
   let response = "";
 
+  const normalized = text.toLowerCase();
+
+  const isPlanner = [
+    "жоспар", "кесте", "план", "расписан", "planner", "schedule"
+  ].some((word) => normalized.includes(word));
+
+  const isRecommendation = [
+    "ұсыныс", "кеңес", "рекоменд", "совет",
+    "recommend", "advice", "suggest"
+  ].some((word) => normalized.includes(word));
+
   if (grades.length === 0) {
     response = t.assistantNoGrades;
+  } else if (isPlanner) {
+    // ОҚУ ЖОСПАРЫ
+    const planSubjects = [...preparedGrades]
+      .sort((a, b) => a.percent - b.percent)
+      .slice(0, 5);
+
+    const days = language === "ru"
+      ? ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница"]
+      : language === "en"
+      ? ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+      : ["Дүйсенбі", "Сейсенбі", "Сәрсенбі", "Бейсенбі", "Жұма"];
+
+    const tasks = language === "ru"
+      ? [
+          "Повтори основные темы и формулы.",
+          "Реши практические задания.",
+          "Изучи новую тему и сделай конспект.",
+          "Выполни дополнительные упражнения.",
+          "Повтори материал и проверь свои знания."
+        ]
+      : language === "en"
+      ? [
+          "Review the main topics and formulas.",
+          "Solve practical exercises.",
+          "Study a new topic and make notes.",
+          "Complete additional exercises.",
+          "Review the material and test yourself."
+        ]
+      : [
+          "Негізгі тақырыптар мен формулаларды қайтала.",
+          "Практикалық есептер шығар.",
+          "Жаңа тақырыпты оқып, конспект жаса.",
+          "Қосымша жаттығулар орында.",
+          "Материалды қайталап, біліміңді тексер."
+        ];
+
+    const plan = planSubjects.map((item, index) =>
+      `${days[index]} — ${item.subject} (${item.percent.toFixed(1)}%)\n${tasks[index]}`
+    ).join("\n\n");
+
+    response = language === "ru"
+      ? `Твой индивидуальный учебный план:\n\n${plan}\n\nРекомендую заниматься по 30–40 минут в день и делать небольшие перерывы. В выходные можно повторить сложные темы.`
+      : language === "en"
+      ? `Your personal study plan:\n\n${plan}\n\nI recommend studying for 30–40 minutes a day and taking short breaks. Use the weekend to review difficult topics.`
+      : `Сенің жеке оқу жоспарың:\n\n${plan}\n\nКүніне 30–40 минут оқуға және арасында қысқа үзіліс жасауға кеңес беремін. Демалыс күні қиын тақырыптарды қайтала.`;
+
+  } else if (isRecommendation) {
+    // ЖЕКЕ ҰСЫНЫСТАР
+    const weakestSubjects = [...preparedGrades]
+      .sort((a, b) => a.percent - b.percent)
+      .slice(0, 3);
+
+    const recommendations = weakestSubjects.map((item) => {
+      let advice = "";
+
+      if (item.percent < 75) {
+        advice = language === "ru"
+          ? "Повтори базовые темы, разбери ошибки и решай дополнительные задания."
+          : language === "en"
+          ? "Review the basic topics, analyze mistakes, and complete extra exercises."
+          : "Негізгі тақырыптарды қайталап, қателеріңді талда және қосымша тапсырмалар орында.";
+      } else if (item.percent < 90) {
+        advice = language === "ru"
+          ? "Закрепи изученный материал и удели внимание сложным заданиям."
+          : language === "en"
+          ? "Consolidate what you have learned and focus on difficult exercises."
+          : "Өткен материалды бекітіп, күрделі тапсырмаларға көңіл бөл.";
+      } else {
+        advice = language === "ru"
+          ? "Поддерживай результат и продолжай практиковаться."
+          : language === "en"
+          ? "Maintain your result and keep practicing."
+          : "Осы нәтижені сақтап, тұрақты түрде жаттығуды жалғастыр.";
+      }
+
+      return `• ${item.subject} — ${item.percent.toFixed(1)}%\n${advice}`;
+    }).join("\n\n");
+
+    response = language === "ru"
+      ? `Мои рекомендации по твоей успеваемости:\n\n${recommendations}\n\nОбщие советы:\n• Распределяй учебную нагрузку по дням.\n• Повторяй пройденный материал.\n• Проверяй свои знания с помощью практических заданий.\n\nСредний балл: ${average.toFixed(1)}%.`
+      : language === "en"
+      ? `My recommendations for your academic progress:\n\n${recommendations}\n\nGeneral tips:\n• Distribute your study workload across the week.\n• Review previously studied material.\n• Test your knowledge with practical exercises.\n\nAverage score: ${average.toFixed(1)}%.`
+      : `Оқу үлгерімің бойынша ұсыныстарым:\n\n${recommendations}\n\nЖалпы кеңестер:\n• Оқу жүктемесін аптаның күндеріне бөл.\n• Өткен материалдарды үнемі қайтала.\n• Практикалық тапсырмалар арқылы біліміңді тексер.\n\nОрташа нәтижең: ${average.toFixed(1)}%.`;
+
   } else {
+    // ҮЛГЕРІМ ТАЛДАУЫ
     const best = bestGrade;
     const weak = lowestGrade;
 
@@ -576,9 +673,10 @@ function sendAssistantMessage(message = assistantInput) {
         (average >= 90
           ? "Отличный результат! Продолжай поддерживать такой уровень."
           : average >= 75
-          ? "Хороший результат. Сосредоточься на предметах с более низкими баллами."
+          ? "Хороший результат. Постарайся улучшить результаты по предметам с более низкими баллами."
           : "Рекомендую повторить сложные темы и составить регулярный план занятий.") +
         `\n\nЭто анализ на основе оценок, сохранённых в GRADELY.`;
+
     } else if (language === "en") {
       response =
         `Here is your academic performance analysis:\n\n` +
@@ -588,9 +686,10 @@ function sendAssistantMessage(message = assistantInput) {
         (average >= 90
           ? "Excellent result! Keep maintaining this level."
           : average >= 75
-          ? "Good result. Focus on subjects with lower scores."
+          ? "Good result. Try to improve your scores in subjects with lower results."
           : "Review difficult topics and create a regular study plan.") +
         `\n\nThis analysis is based on grades saved in GRADELY.`;
+
     } else {
       response =
         `Сенің оқу үлгеріміңнің талдауы:\n\n` +
@@ -618,6 +717,7 @@ function sendAssistantMessage(message = assistantInput) {
 
   setAssistantInput("");
 }
+
   function openPage(page) {
     setActivePage(page);
     setEditingId(null);
